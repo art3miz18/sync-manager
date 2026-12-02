@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+state/
+projects/
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+.DS_Store

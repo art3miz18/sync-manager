@@ -1,0 +1,29 @@
+name: sync-manager
+services:
+  sync-manager:
+    image: ${SYNC_IMAGE:-sync-manager:local}
+    build: .
+    init: true
+    restart: unless-stopped
+    environment:
+      SYNC_PASSWORD: ${SYNC_PASSWORD:?Set a random owner password in .env}
+      SYNC_RETENTION: ${SYNC_RETENTION:-5}
+      SYNC_PEER_URL: ${SYNC_PEER_URL:-}
+      SYNC_ALLOW_HTTP_PEER: ${SYNC_ALLOW_HTTP_PEER:-0}
+      SSL_CERT_FILE: ${SYNC_CA_FILE:-/etc/ssl/certs/ca-certificates.crt}
+    ports:
+      - "${SYNC_BIND:-127.0.0.1}:${SYNC_PORT:-8765}:8765"
+    volumes:
+      - type: bind
+        source: ${SYNC_HOST_PROJECTS:-./projects}
+        target: /projects
+        bind:
+          create_host_path: false
+      - sync-state:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  sync-state:
